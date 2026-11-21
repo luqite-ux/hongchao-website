@@ -29,20 +29,13 @@ const DEFAULT_FEATURED: FeaturedProductItem[] = [
 export default async function HomePage() {
   const locale = await getServerLocale()
 
-  let categories: Awaited<ReturnType<typeof fetchNavCategories>> = []
-  try {
-    categories = await fetchNavCategories(locale)
-  } catch {
-    // Sanity 不可用时回退到本地默认数据
-    categories = []
-  }
-
-  let homepage = null
-  try {
-    homepage = await fetchHomepage(locale)
-  } catch {
-    homepage = null
-  }
+  const [categoriesResult, homepageResult] = await Promise.allSettled([
+    fetchNavCategories(locale),
+    fetchHomepage(locale),
+  ])
+  // 单个 Sanity 查询失败时继续使用该区块的现有回退内容。
+  const categories = categoriesResult.status === "fulfilled" ? categoriesResult.value : []
+  const homepage = homepageResult.status === "fulfilled" ? homepageResult.value : null
 
   // 用 Sanity「精选分类」填 5 张卡片，有分类图则展示（精选分类已上传图片）
   const items: FeaturedProductItem[] = []
