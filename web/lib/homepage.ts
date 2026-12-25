@@ -50,6 +50,13 @@ type TrustSectionFetched = TrustSectionData & {
   _inspectionImageLegacyUrl?: string | null;
 };
 
+function optimizeSanityUrl(url: string, width = 1200): string {
+  if (!url || !url.includes("cdn.sanity.io/images/")) return url;
+  if (/[?&]w=\d+/i.test(url)) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}w=${width}&q=80&auto=format`;
+}
+
 function normalizeTrustSection(raw: TrustSectionFetched | null | undefined): TrustSectionData | null {
   if (!raw) return null;
   const urls = (raw.inspectionImages ?? []).filter((u): u is string => Boolean(u));
@@ -57,9 +64,9 @@ function normalizeTrustSection(raw: TrustSectionFetched | null | undefined): Tru
   const inspectionImages =
     urls.length > 0 ? urls : legacy ? [legacy] : [];
   return {
-    exhibitionImages: raw.exhibitionImages,
-    clientVisitImages: raw.clientVisitImages,
-    inspectionImages,
+    exhibitionImages: (raw.exhibitionImages ?? []).filter((u): u is string => Boolean(u)).map((u) => optimizeSanityUrl(u)),
+    clientVisitImages: (raw.clientVisitImages ?? []).filter((u): u is string => Boolean(u)).map((u) => optimizeSanityUrl(u)),
+    inspectionImages: inspectionImages.map((u) => optimizeSanityUrl(u)),
   };
 }
 

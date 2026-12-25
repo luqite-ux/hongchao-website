@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { getLocaleFromPathname, t, withLocale } from "@/lib/i18n"
@@ -13,39 +12,9 @@ const stats = [
 ]
 
 function AnimatedCounter({ target, suffix }: { target: number; suffix: string }) {
-  const [count, setCount] = useState(0)
-  const ref = useRef<HTMLDivElement>(null)
-  const hasAnimated = useRef(false)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !hasAnimated.current) {
-          hasAnimated.current = true
-          const duration = 2000
-          const steps = 60
-          const increment = target / steps
-          let current = 0
-          const timer = setInterval(() => {
-            current += increment
-            if (current >= target) {
-              setCount(target)
-              clearInterval(timer)
-            } else {
-              setCount(Math.floor(current))
-            }
-          }, duration / steps)
-        }
-      },
-      { threshold: 0.5 }
-    )
-    if (ref.current) observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [target])
-
   return (
-    <div ref={ref} className="text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-800 tracking-tight">
-      {count.toLocaleString()}{suffix}
+    <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-800 tracking-tight">
+      {target.toLocaleString()}{suffix}
     </div>
   )
 }
